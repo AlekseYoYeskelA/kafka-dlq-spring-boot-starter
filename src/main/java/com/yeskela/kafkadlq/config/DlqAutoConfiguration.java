@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.retry.backoff.BackOffPolicy;
+import org.springframework.retry.backoff.ExponentialBackOffPolicy;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.concurrent.Executor;
@@ -54,6 +55,18 @@ public class DlqAutoConfiguration {
     public KafkaDlqErrorHandler kafkaDlqErrorHandler(DlqRetryService retryService) {
         log.info("Initializing KafkaDlqErrorHandler");
         return new KafkaDlqErrorHandler(retryService);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(name = "dlqBackOffPolicy")
+    public BackOffPolicy dlqBackOffPolicy(DlqProperties properties) {
+        var backoff = properties.getBackoff();
+
+        ExponentialBackOffPolicy policy = new ExponentialBackOffPolicy();
+        policy.setInitialInterval(backoff.getInitialInterval());
+        policy.setMultiplier(backoff.getMultiplier());
+        policy.setMaxInterval(backoff.getMaxInterval());
+        return policy;
     }
 
 

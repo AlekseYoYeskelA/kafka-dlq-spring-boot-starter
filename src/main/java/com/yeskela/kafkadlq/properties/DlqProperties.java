@@ -12,7 +12,7 @@ import org.springframework.validation.annotation.Validated;
 public class DlqProperties {
 
     @NotBlank
-    private String topic;
+    private String topic = "default-dlq-topic";
 
     @Min(1)
     private int retryAttempts = 3;
@@ -22,6 +22,8 @@ public class DlqProperties {
     private boolean async = false;
 
     private ExecutorProperties executor = new ExecutorProperties();
+
+    private BackoffProperties backoff = new BackoffProperties();
 
     @Data
     public static class ExecutorProperties {
@@ -40,10 +42,11 @@ public class DlqProperties {
     }
 
     @Data
-    public static class BackoffProperties {
-        private long initialDelay = 200L;
 
-        private long maxDelay = 2000L;
+    public static class BackoffProperties {
+        private long initialInterval = 200L;
+
+        private long maxInterval = 2000L;
 
         private double multiplier = 2.0;
     }
