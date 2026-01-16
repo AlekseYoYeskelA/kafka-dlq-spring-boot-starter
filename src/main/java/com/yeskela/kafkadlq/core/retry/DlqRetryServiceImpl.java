@@ -35,19 +35,10 @@ public class DlqRetryServiceImpl implements DlqRetryService {
                 );
 
                 // Добавляем стандартные DLT headers
-                DlqHeaders.addStandardHeaders(
-                        record.headers(),
-                        record,
-                        cause,
-                        attempt
-                );
+                DlqHeaders.addStandardHeaders(record.headers(), record, cause, attempt);
 
                 // Отправляем в DLQ
-                sender.send(
-                        toBytes(record.key()),
-                        toBytes(record.value()),
-                        record.headers()
-                ).join();
+                sender.send(toBytes(record.key()), toBytes(record.value()), record.headers()).join();
 
                 // Успех — выходим
                 log.info("DLQ send succeeded after {} attempt(s) for topic={}, offset={}",
@@ -61,7 +52,7 @@ public class DlqRetryServiceImpl implements DlqRetryService {
 
                 log.warn("DLQ send failed on attempt {}/{}", attempt, maxAttempts, ex);
 
-                // 4️⃣ Если есть ещё попытки — делаем backoff
+                // Если есть ещё попытки — делаем backoff
                 if (attempt < maxAttempts) {
                     try {
                         backOffPolicy.backOff(backOffContext);

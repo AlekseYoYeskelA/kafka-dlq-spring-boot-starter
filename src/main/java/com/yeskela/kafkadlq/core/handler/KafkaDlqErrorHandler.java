@@ -9,9 +9,6 @@ import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.springframework.kafka.listener.CommonErrorHandler;
 import org.springframework.kafka.listener.MessageListenerContainer;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Objects;
-
 
 @Slf4j
 @RequiredArgsConstructor
@@ -28,8 +25,8 @@ public class KafkaDlqErrorHandler implements CommonErrorHandler {
         log.error("Kafka listener error, topic={}, partition={}, offset={}",
                 record.topic(), record.partition(), record.offset(), thrownException);
 
-        byte[] key = toBytes(record.key());
-        byte[] value = toBytes(record.value());
+//        byte[] key = toBytes(record.key());
+//        byte[] value = toBytes(record.value());
 
         retryService.retry(record, thrownException);
 
@@ -49,8 +46,8 @@ public class KafkaDlqErrorHandler implements CommonErrorHandler {
                 records.count(), thrownException.getCause(), thrownException);
 
         for (ConsumerRecord<?, ?> record : records) {
-            byte[] key = toBytes(record.key());
-            byte[] value = toBytes(record.value());
+//            byte[] key = toBytes(record.key());
+//            byte[] value = toBytes(record.value());
             retryService.retry(record, thrownException);
         }
     }
@@ -63,13 +60,13 @@ public class KafkaDlqErrorHandler implements CommonErrorHandler {
         log.error("Kafka container-level exception, batchListener={}", batchListener, thrownException);
     }
 
-    private byte[] toBytes(Object value) {
-        if (Objects.isNull(value)) {
-            return null;
-        }
-        if (value instanceof byte[] bytes) {
-            return bytes;
-        }
-        return value.toString().getBytes(StandardCharsets.UTF_8);
-    }
+//    private byte[] toBytes(Object value) {
+//        if (Objects.isNull(value)) {
+//            return null;
+//        }
+//        if (value instanceof byte[] bytes) {
+//            return bytes;
+//        }
+//        return value.toString().getBytes(StandardCharsets.UTF_8);
+//    }
 }

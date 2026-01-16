@@ -8,7 +8,7 @@ import org.springframework.validation.annotation.Validated;
 
 @Data
 @Validated
-@ConfigurationProperties(prefix = "kafka.dlt")
+@ConfigurationProperties(prefix = "kafka.dlq")
 public class DlqProperties {
 
     @NotBlank

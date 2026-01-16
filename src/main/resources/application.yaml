@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: kafka-dlq-spring-boot-starter
+
+kafka:
+  dlq:
+    backoff:
+      initial-interval: 200
+      multiplier: 2.0
+    topic: default-dlq-topic
+    executor:
+      core-pool-size: 2
